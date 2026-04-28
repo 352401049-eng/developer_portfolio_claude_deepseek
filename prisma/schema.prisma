@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Single user for authentication
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  profile      Profile?
+}
+
+// Profile information (1:1 with User)
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  name        String
+  titleLine   String
+  bio         String   // Markdown text
+  avatarUrl   String?
+  socialLinks String   @default("[]") // JSON: [{ platform, url, icon }]
+  skills      String   @default("[]") // JSON: [{ name, category }]
+  experiences String   @default("[]") // JSON: [{ type, title, org, startDate, endDate?, description? }]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Project
+model Project {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String
+  description String    // Markdown
+  coverUrl    String?
+  tags        String    @default("[]") // JSON: string[]
+  githubUrl   String?
+  demoUrl     String?
+  isPublished Boolean   @default(false)
+  isFeatured  Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Site settings (key-value pairs)
+model SiteSetting {
+  key       String   @id
+  value     String   // Can store JSON string
+  updatedAt DateTime @updatedAt
+}
+
+// Page view tracking (v1.1+)
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  referrer  String?
+  userAgent String?
+  ipHash    String?  // SHA-256 hashed IP for anonymization
+  timestamp DateTime @default(now())
+}
